@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vice Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful Miami arcade. IDEA: a phone held up against a sunset. PICTURE: the game itself.
+   COLOUR: sunset pink -> violet, teal accent. TYPE: Lilita One. LAYOUT: centered 9:16 stage. */
+:root{color-scheme:dark;--pink:#ff5c8a;--teal:#3ee6d2;--ink:#fff6ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#ff9a6b 0%,#ff5c8a 38%,#6b2d8f 75%,#1e1240 100%);color:var(--ink);font:16px/1.4 "Lilita One",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;background:#1e1240;box-shadow:0 20px 60px rgba(20,0,40,.55)}
+@media (min-width:700px){#stage{height:calc(100% - 32px);border-radius:22px;overflow:hidden}}
+#unity-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#ff9a6b,#ff5c8a 45%,#6b2d8f);text-align:center;padding:24px}
+#load h1{margin:0;font-size:clamp(44px,12vw,64px);font-weight:400;line-height:1;letter-spacing:2px;text-shadow:0 4px 0 #6b2d8f}
+#load p{margin:0;font-size:18px;opacity:.9}
+.bar{width:72%;height:18px;border-radius:12px;background:rgba(30,18,64,.45);overflow:hidden;border:3px solid var(--ink)}
+.fill{height:100%;width:0;background:var(--teal);transition:width .2s}
+#err{display:none;max-width:90%;font-family:system-ui,sans-serif;font-size:14px;background:rgba(30,18,64,.7);padding:12px;border-radius:12px}
+#fs{position:absolute;right:10px;bottom:10px;z-index:3;min-width:44px;min-height:44px;border:0;border-radius:14px;background:rgba(30,18,64,.55);color:var(--ink);font:18px "Lilita One",sans-serif;padding:0 12px;cursor:pointer;display:none}
+#fs:focus-visible{outline:3px solid var(--teal)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="load">
+      <h1>VICE RUSH</h1>
+      <p>Miami car wash · test build 0.7.0</p>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <p id="pct">Loading 0%</p>
+      <div id="err"></div>
+    </div>
+    <button id="fs" type="button" aria-label="Fullscreen">⛶</button>
+  </div>
+</div>
+<script src="Build/WebGL.loader.js"></script>
+<script>
+{
+  const canvas = document.getElementById('unity-canvas');
+  const fill = document.getElementById('fill'), pct = document.getElementById('pct');
+  const load = document.getElementById('load'), err = document.getElementById('err');
+  const fs = document.getElementById('fs');
+  const showErr = m => { err.style.display = 'block'; err.textContent = String(m); };
+  const config = {
+    dataUrl: "Build/WebGL.data",
+    frameworkUrl: "Build/WebGL.framework.js",
+    codeUrl: "Build/WebGL.wasm",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Corn4Bit Games",
+    productName: "ViceRush",
+    productVersion: "0.7.0",
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: (msg, type) => { if (type === 'error') showErr(msg); }
+  };
+  if (typeof createUnityInstance !== 'function') {
+    showErr('The game loader could not start in this browser.');
+  } else {
+    createUnityInstance(canvas, config, p => {
+      const v = Math.round(p * 100);
+      fill.style.width = v + '%';
+      pct.textContent = v < 90 ? 'Loading ' + v + '%' : 'Starting…';
+    }).then(inst => {
+      load.style.display = 'none';
+      fs.style.display = 'block';
+      canvas.focus();
+      fs.addEventListener('click', () => { try { inst.SetFullscreen(1); } catch (e) {} });
+    }).catch(e => showErr('Could not start the game: ' + e));
+  }
+}
+</script>
+</body>
+</html>
